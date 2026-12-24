@@ -1,4 +1,14 @@
+// load .env first, because db.js and redis.js read from it
+try {
+  process.loadEnvFile();
+} catch {
+  console.log("No .env file, using system variables");
+}
+
 const express = require("express");
+const redis = require("./config/redis");
+const apiKey = require("./middleware/apiKey");
+const rateLimit = require("./middleware/rateLimit");
 const gateway = require("./routes/gateway");
 
 const app = express();
@@ -6,7 +16,20 @@ const PORT = process.env.PORT || 8080;
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
-// keep this last, it catches everything else
+// order matters: who are you, are you allowed, then forward
+app.use(apiKey);
+app.use(rateLimit);
 app.use(gateway);
 
-app.listen(PORT, () => console.log(`RateShield on port ${PORT}`));
+// anything that crashes above ends up here
+app.use((err, req, res, next) => {
+  console.log("Error:", err.message);
+  res.status(500).json({ error: "Something went wrong" });
+});
+
+async function start() {
+  await redis.connect();
+  app.listen(PORT, () => console.log(`RateShield on port ${PORT}`));
+}
+
+start();
