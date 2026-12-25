@@ -5,4 +5,5 @@ app.use("/users", (req, res) => {
   res.json({ message: "Hello from the backend", method: req.method });
 });
 
-app.listen(4000, () => console.log("Mock backend on port 4000"));
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Mock backend on port ${PORT}`));
