@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RateShield Admin</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>RateShield Admin</h1>
+
+    <section>
+      <input type="password" id="adminKey" placeholder="Admin key" />
+      <button id="loadBtn">Load</button>
+      <p id="message"></p>
+    </section>
+
+    <section>
+      <h2>Add client</h2>
+      <form id="clientForm">
+        <input name="name" placeholder="Client name" required />
+        <button>Add</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Add route</h2>
+      <form id="routeForm">
+        <select name="http_method">
+          <option>GET</option>
+          <option>POST</option>
+          <option>PUT</option>
+          <option>PATCH</option>
+          <option>DELETE</option>
+        </select>
+        <input name="path_prefix" placeholder="/users" required />
+        <input name="target_url" placeholder="http://localhost:4000" required />
+        <button>Add</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Set limit</h2>
+      <form id="limitForm">
+        <select name="client_id" id="clientSelect" required></select>
+        <select name="route_id" id="routeSelect" required></select>
+        <select name="algorithm">
+          <option value="token_bucket">Token bucket</option>
+          <option value="sliding_window">Sliding window</option>
+          <option value="leaky_bucket">Leaky bucket</option>
+        </select>
+        <input
+          name="max_requests"
+          type="number"
+          min="1"
+          placeholder="Max requests"
+          required
+        />
+        <input
+          name="window_seconds"
+          type="number"
+          min="1"
+          placeholder="Window (seconds)"
+          required
+        />
+        <button>Save</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Current limits</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Route</th>
+            <th>Algorithm</th>
+            <th>Limit</th>
+          </tr>
+        </thead>
+        <tbody id="limitRows"></tbody>
+      </table>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
