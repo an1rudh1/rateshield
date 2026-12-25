@@ -54,6 +54,7 @@ async function rateLimit(req, res, next) {
   const key = `limit:${limit.algorithm}:${req.customer.id}:${route.id}`;
 
   try {
+    const start = performance.now();
     const [allowed, remaining] = await redis.eval(scripts[limit.algorithm], {
       keys: [key],
       arguments: [
@@ -63,6 +64,7 @@ async function rateLimit(req, res, next) {
       ],
     });
 
+    res.locals.checkMs = performance.now() - start;
     res.set("X-RateLimit-Remaining", String(remaining));
 
     if (!allowed) {

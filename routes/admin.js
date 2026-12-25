@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const db = require("../config/db");
+const redis = require("../config/redis");
 
 const router = express.Router();
 
@@ -91,6 +92,29 @@ router.put("/limits", async (req, res) => {
     [client_id, route_id, algorithm, max_requests, window_seconds],
   );
   res.json(result.rows[0]);
+});
+
+// p95 = 95% of requests were this fast or faster
+function percentile(sorted, p) {
+  if (sorted.length === 0) return 0;
+  return sorted[Math.ceil((p / 100) * sorted.length) - 1];
+}
+
+async function latency(key) {
+  const values = await redis.lRange(key, 0, -1);
+  const sorted = values.map(Number).sort((a, b) => a - b);
+  return { p95: percentile(sorted, 95), p99: percentile(sorted, 99) };
+}
+
+router.get("/stats", async (req, res) => {
+  const counts = await redis.hGetAll("stats");
+
+  res.json({
+    allowed: Number(counts.allowed || 0),
+    blocked: Number(counts.blocked || 0),
+    total: await latency("latency:total"),
+    check: await latency("latency:check"),
+  });
 });
 
 // turn database errors into clear messages

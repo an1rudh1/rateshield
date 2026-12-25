@@ -8,6 +8,7 @@ try {
 const path = require("path");
 const express = require("express");
 const redis = require("./config/redis");
+const logger = require("./middleware/logger");
 const apiKey = require("./middleware/apiKey");
 const rateLimit = require("./middleware/rateLimit");
 const gateway = require("./routes/gateway");
@@ -22,7 +23,8 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/dashboard", express.static(path.join(__dirname, "public")));
 app.use("/admin", admin);
 
-// order matters: who are you, are you allowed, then forward
+// order matters: start the timer, who are you, are you allowed, then forward
+app.use(logger);
 app.use(apiKey);
 app.use(rateLimit);
 app.use(gateway);

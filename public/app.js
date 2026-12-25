@@ -46,6 +46,12 @@ async function loadData() {
     return row;
   });
   document.getElementById("limitRows").replaceChildren(...rows);
+
+  const s = await api("GET", "/admin/stats");
+  document.getElementById("stats").textContent =
+    `Allowed: ${s.allowed} | Blocked: ${s.blocked} | ` +
+    `Request p95/p99: ${s.total.p95}/${s.total.p99} ms | ` +
+    `Limit check p95/p99: ${s.check.p95}/${s.check.p99} ms`;
 }
 
 // same steps for all three forms
